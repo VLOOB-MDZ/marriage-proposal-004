@@ -1,0 +1,21 @@
+# When VLOOB puts the "registered" label on an answer, it is written into register.json.
+# Taking the label off removes it again.
+name: Register an answer
+on:
+  issues:
+    types: [labeled, unlabeled]
+permissions:
+  contents: write
+concurrency: register
+jobs:
+  register:
+    if: github.event.label.name == 'registered'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/register.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add register.json
+          git diff --cached --quiet || (git commit -m "Update the register" && git push)
